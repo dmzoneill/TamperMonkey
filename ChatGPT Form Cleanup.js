@@ -14,7 +14,7 @@
 // @grant        GM_registerMenuCommand
 // @run-at       document-end
 // ==/UserScript==
-/* global GM_xmlhttpRequest, GM_getValue, GM_registerMenuCommand */
+/* global GM_xmlhttpRequest, GM_getValue, GM_setValue, GM_registerMenuCommand */
 
 (function () {
   "use strict";
@@ -107,7 +107,7 @@
     doc.body.appendChild(apiKeyLabel);
 
     const apiKeyInput = doc.createElement("input");
-    apiKeyInput.type = "text";
+    apiKeyInput.type = "password";
     apiKeyInput.id = "apiKey";
     apiKeyInput.value = defaultSettings.apiKey;
     doc.body.appendChild(apiKeyInput);
@@ -145,19 +145,24 @@
     const siteKeys = Object.keys(siteConfigs);
     saveButton.addEventListener("click", function () {
       const apiKey = apiKeyInput.value;
-      localStorage.setItem("chatgpt_apiKey", apiKey);
+      GM_setValue("apiKey", apiKey);
+      defaultSettings.apiKey = apiKey;
 
       for (const site of siteKeys) {
         const systemEl = doc.getElementById("systemPrompt_" + site);
         const userEl = doc.getElementById("userPromptTemplate_" + site);
+        const cfg = getOwnValue(siteConfigs, site);
         if (systemEl) {
-          localStorage.setItem("chatgpt_systemPrompt_" + site, systemEl.value);
+          GM_setValue("systemPrompt_" + site, systemEl.value);
+          if (cfg) {
+            cfg.systemPrompt = systemEl.value;
+          }
         }
         if (userEl) {
-          localStorage.setItem(
-            "chatgpt_userPromptTemplate_" + site,
-            userEl.value,
-          );
+          GM_setValue("userPromptTemplate_" + site, userEl.value);
+          if (cfg) {
+            cfg.userPromptTemplate = userEl.value;
+          }
         }
       }
 
